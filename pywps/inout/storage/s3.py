@@ -5,6 +5,7 @@
 
 import logging
 import os
+from urllib.parse import quote
 
 import pywps.configuration as wpsConfig
 
@@ -147,7 +148,7 @@ class S3Storage(StorageAbstract):
         """
         import boto3
         client = boto3.client('s3', region_name=self.region)
-        url = '{}/{}/{}'.format(client.meta.endpoint_url, self.bucket, destination)
+        url = '{}/{}/{}'.format(client.meta.endpoint_url, self.bucket, quote(destination))
         LOGGER.debug('S3 URL calculated as: {}'.format(url))
         return url
 

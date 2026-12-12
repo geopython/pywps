@@ -42,6 +42,21 @@ class FileStorageTests(TestBase):
         with open(Path(self.tmp_dir) / store_str) as f:
             self.assertEqual(f.read(), "Hello World!")
 
+    def test_store_encodes_output_url(self):
+        storage = FileStorage(self.tmp_dir, 'https://example.org/outputs')
+        source = Path(self.tmp_dir) / 'map #1.txt'
+        source.write_text('result')
+        output = ComplexOutput('map', 'Map', supported_formats=[FORMATS.TEXT], workdir=self.tmp_dir)
+        output.file = str(source)
+        output.uuid = 'request'
+
+        _, filename, url = storage.store(output)
+
+        self.assertEqual(filename, source.name)
+        self.assertEqual((Path(self.tmp_dir) / output.uuid / filename).read_text(), 'result')
+        self.assertEqual(url, 'https://example.org/outputs/request/map%20%231.txt')
+        self.assertEqual(storage.url(output), url)
+
     def test_write(self):
         configuration.CONFIG.set('server', 'outputpath', self.tmp_dir)
         configuration.CONFIG.set('server', 'outputurl', file_uri(self.tmp_dir))

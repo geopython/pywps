@@ -5,7 +5,7 @@
 
 import logging
 import os
-from urllib.parse import urljoin
+from urllib.parse import quote, urljoin
 
 from pywps import configuration as config
 from pywps.exceptions import FileStorageError, NotEnoughStorage
@@ -169,8 +169,7 @@ class FileStorage(CachedStorage):
 
         # make sure base url ends with '/'
         baseurl = self.output_url.rstrip('/') + '/'
-        url = urljoin(baseurl, dst)
-        return url
+        return urljoin(baseurl, quote(dst))
 
     def location(self, destination):
         return os.path.join(self.target, destination)
