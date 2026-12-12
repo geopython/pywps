@@ -10,10 +10,20 @@ from pywps.inout.basic import ComplexOutput
 
 from pywps import configuration, FORMATS
 
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 
 class S3StorageTests(TestBase):
+
+    def test_url_encodes_object_key(self):
+        configuration.CONFIG.set('s3', 'bucket', 'notrealbucket')
+        storage = S3StorageBuilder().build()
+        boto3 = Mock()
+        boto3.client.return_value.meta.endpoint_url = 'https://s3.amazonaws.com'
+        with patch.dict('sys.modules', boto3=boto3):
+            url = storage.url('wps/map #1.txt')
+
+        self.assertEqual(url, 'https://s3.amazonaws.com/notrealbucket/wps/map%20%231.txt')
 
     @patch('pywps.inout.storage.s3.S3Storage.uploadData')
     def test_store(self, uploadData):
