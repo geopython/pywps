@@ -37,15 +37,15 @@ class BoundingBoxOutput(basic.BBoxOutput):
         e.g. {"fr-CA": {"title": "Mon titre", "abstract": "Une description"}}
     """
 
-    def __init__(self, identifier, title, crss, abstract='', keywords=[],
-                 dimensions=2, metadata=[], min_occurs='1',
+    def __init__(self, identifier, title, crss, abstract='', keywords=None,
+                 dimensions=2, metadata=None, min_occurs='1',
                  max_occurs='1', as_reference=False,
                  mode=MODE.NONE, translations=None):
         basic.BBoxOutput.__init__(self, identifier, title=title,
                                   abstract=abstract, keywords=keywords, crss=crss,
                                   dimensions=dimensions, mode=mode, translations=translations)
 
-        self.metadata = metadata
+        self.metadata = metadata if metadata is not None else []
         self.min_occurs = min_occurs
         self.max_occurs = max_occurs
         self.as_reference = as_reference
@@ -111,7 +111,7 @@ class ComplexOutput(basic.ComplexOutput):
     """
 
     def __init__(self, identifier: str, title: str, supported_formats: Supported_Formats = None,
-                 data_format=None, abstract: str = '', keywords=[], workdir=None,
+                 data_format=None, abstract: str = '', keywords=None, workdir=None,
                  metadata: Optional[Sequence[Metadata]] = None,
                  as_reference=False, mode: MODE = MODE.NONE, translations: Translations = None):
         if metadata is None:
@@ -278,13 +278,13 @@ class LiteralOutput(basic.LiteralOutput):
         e.g. {"fr-CA": {"title": "Mon titre", "abstract": "Une description"}}
     """
 
-    def __init__(self, identifier, title, data_type='string', abstract='', keywords=[],
-                 metadata=[], uoms=None, mode=MODE.SIMPLE, translations=None):
+    def __init__(self, identifier, title, data_type='string', abstract='', keywords=None,
+                 metadata=None, uoms=None, mode=MODE.SIMPLE, translations=None):
         if uoms is None:
             uoms = []
         basic.LiteralOutput.__init__(self, identifier, title=title, abstract=abstract, keywords=keywords,
                                      data_type=data_type, uoms=uoms, mode=mode, translations=translations)
-        self.metadata = metadata
+        self.metadata = metadata if metadata is not None else []
 
     @property
     def json(self):

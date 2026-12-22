@@ -667,14 +667,14 @@ class BasicIO:
     """
 
     def __init__(self, identifier, title=None, abstract=None, keywords=None,
-                 min_occurs=1, max_occurs=1, metadata=[], translations=None):
+                 min_occurs=1, max_occurs=1, metadata=None, translations=None):
         self.identifier = identifier
         self.title = title
         self.abstract = abstract
-        self.keywords = keywords
+        self.keywords = keywords if keywords is not None else []
         self.min_occurs = int(min_occurs) if min_occurs is not None else 0
         self.max_occurs = int(max_occurs) if max_occurs is not None else None
-        self.metadata = metadata
+        self.metadata = metadata if metadata is not None else []
         self.translations = lower_case_dict(translations)
 
 
@@ -836,7 +836,7 @@ class LiteralInput(BasicIO, BasicLiteral, SimpleHandler):
     def __init__(self, identifier, title=None, abstract=None, keywords=None,
                  data_type="integer", workdir=None, allowed_values=None,
                  uoms=None, mode=MODE.NONE,
-                 min_occurs=1, max_occurs=1, metadata=[],
+                 min_occurs=1, max_occurs=1, metadata=None,
                  default=None, default_type=SOURCE_TYPE.DATA, translations=None):
         BasicIO.__init__(self,
                          identifier=identifier,
@@ -924,10 +924,10 @@ class BBoxInput(BasicIO, BasicBoundingBox, IOHandler):
     """Basic Bounding box input abstract class
     """
 
-    def __init__(self, identifier, title=None, abstract=None, keywords=[], crss=None,
+    def __init__(self, identifier, title=None, abstract=None, keywords=None, crss=None,
                  dimensions=None, workdir=None,
                  mode=MODE.SIMPLE,
-                 min_occurs=1, max_occurs=1, metadata=[],
+                 min_occurs=1, max_occurs=1, metadata=None,
                  default=None, default_type=SOURCE_TYPE.DATA, translations=None):
         BasicIO.__init__(self,
                          identifier=identifier,
@@ -983,7 +983,7 @@ class ComplexInput(BasicIO, BasicComplex, IOHandler):
     def __init__(self, identifier, title=None, abstract=None, keywords=None,
                  workdir=None, data_format=None, supported_formats=None,
                  mode=MODE.NONE,
-                 min_occurs=1, max_occurs=1, metadata=[],
+                 min_occurs=1, max_occurs=1, metadata=None,
                  default=None, default_type=SOURCE_TYPE.DATA, translations=None):
         BasicIO.__init__(self,
                          identifier=identifier,

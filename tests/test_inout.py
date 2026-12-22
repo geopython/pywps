@@ -931,3 +931,23 @@ def load_tests(loader=None, tests=None, pattern=None):
         loader.loadTestsFromTestCase(BBoxOutputTest)
     ]
     return unittest.TestSuite(suite_list)
+
+
+@pytest.mark.parametrize("make_io", [
+    lambda name: inout.inputs.LiteralInput(name, name),
+    lambda name: inout.inputs.ComplexInput(name, name, supported_formats=[FORMATS.TEXT]),
+    lambda name: inout.inputs.BoundingBoxInput(name, name, crss=["epsg:4326"]),
+    lambda name: inout.outputs.LiteralOutput(name, name),
+    lambda name: inout.outputs.ComplexOutput(name, name, supported_formats=[FORMATS.TEXT]),
+    lambda name: inout.outputs.BoundingBoxOutput(name, name, crss=["epsg:4326"]),
+], ids=["LiteralInput", "ComplexInput", "BoundingBoxInput",
+        "LiteralOutput", "ComplexOutput", "BoundingBoxOutput"])
+def test_default_keywords_and_metadata_are_not_shared(make_io):
+    """Each input/output created without keywords or metadata gets its own lists."""
+    first = make_io("first")
+    first.keywords.append("first keyword")
+    first.metadata.append(Metadata("first metadata"))
+
+    second = make_io("second")
+    assert second.keywords == []
+    assert second.metadata == []
