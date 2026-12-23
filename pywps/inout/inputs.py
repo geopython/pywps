@@ -40,8 +40,8 @@ class BoundingBoxInput(basic.BBoxInput):
         e.g. {"fr-CA": {"title": "Mon titre", "abstract": "Une description"}}
     """
 
-    def __init__(self, identifier, title, crss=None, abstract='', keywords=[],
-                 dimensions=2, workdir=None, metadata=[], min_occurs=1,
+    def __init__(self, identifier, title, crss=None, abstract='', keywords=None,
+                 dimensions=2, workdir=None, metadata=None, min_occurs=1,
                  max_occurs=1,
                  mode=MODE.NONE,
                  default=None, default_type=basic.SOURCE_TYPE.DATA,
@@ -129,7 +129,7 @@ class ComplexInput(basic.ComplexInput):
     """
 
     def __init__(self, identifier, title, supported_formats,
-                 data_format=None, abstract='', keywords=[], workdir=None, metadata=[], min_occurs=1,
+                 data_format=None, abstract='', keywords=None, workdir=None, metadata=None, min_occurs=1,
                  max_occurs=1, mode=MODE.NONE,
                  default=None, default_type=basic.SOURCE_TYPE.DATA, translations=None):
         """constructor"""
@@ -292,8 +292,8 @@ class LiteralInput(basic.LiteralInput):
         e.g. {"fr-CA": {"title": "Mon titre", "abstract": "Une description"}}
     """
 
-    def __init__(self, identifier, title=None, data_type=None, workdir=None, abstract='', keywords=[],
-                 metadata=[], uoms=None,
+    def __init__(self, identifier, title=None, data_type=None, workdir=None, abstract='', keywords=None,
+                 metadata=None, uoms=None,
                  min_occurs=1, max_occurs=1,
                  mode=MODE.SIMPLE, allowed_values=None,
                  default=None, default_type=basic.SOURCE_TYPE.DATA, translations=None):
