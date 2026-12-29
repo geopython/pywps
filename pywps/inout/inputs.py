@@ -3,7 +3,6 @@
 # licensed under MIT, Please consult LICENSE.txt for details     #
 ##################################################################
 import base64
-import re
 from copy import deepcopy
 from pathlib import Path
 from urllib.parse import urlparse
@@ -16,7 +15,8 @@ from pywps.inout.formats import Format
 from pywps.inout.literaltypes import AllowedValue, AnyValue, NoValue, ValuesReference
 from pywps.validator.mode import MODE
 
-CDATA_PATTERN = re.compile(r'<!\[CDATA\[(.*?)\]\]>')
+# Split a literal ]]> across adjacent CDATA sections without changing its text.
+CDATA_SPLIT = ']]]]><![CDATA[>'
 
 
 class BoundingBoxInput(basic.BBoxInput):
@@ -231,10 +231,8 @@ class ComplexInput(basic.ComplexInput):
                 instance.data = base64.b64decode(data)
             else:
                 # remove cdata tag if it exists (issue #553)
-                if isinstance(data, str):
-                    match = CDATA_PATTERN.match(data)
-                    if match:
-                        data = match.group(1)
+                if isinstance(data, str) and data.startswith('<![CDATA[') and data.endswith(']]>'):
+                    data = data.removeprefix('<![CDATA[').removesuffix(']]>').replace(CDATA_SPLIT, ']]>')
                 instance.data = data
 
         return instance
@@ -261,7 +259,7 @@ class ComplexInput(basic.ComplexInput):
                     else:
                         out = self.data
 
-                    data["data"] = '<![CDATA[{}]]>'.format(out)
+                    data["data"] = '<![CDATA[{}]]>'.format(str(out).replace(']]>', CDATA_SPLIT))
 
         return data
 

@@ -18,6 +18,7 @@ import base64
 import pytest
 
 from pywps import Format, FORMATS
+from pywps import xml_util as etree
 from pywps.app.Common import Metadata
 from pywps.validator import get_validator
 from pywps.inout.basic import IOHandler, SOURCE_TYPE, SimpleHandler, BBoxInput, BBoxOutput, \
@@ -307,6 +308,18 @@ class SerializationComplexInputTest(TestBase):
         self.assertEqual(complex.prop, 'data')
         self.assertEqual(complex2.prop, 'data')
         self.assertEqual(complex.data, complex2.data)
+
+    def test_complex_input_cdata_terminator(self):
+        complex = self.make_complex_input()
+        payload = json.dumps({']]>': 'one ]]> two & <three>'}, indent=2)
+        for value in (payload, payload.encode('utf-8')):
+            with self.subTest(value=value):
+                complex.data = value
+                serialized = complex.json
+                xml = '<ComplexData>{}</ComplexData>'.format(serialized['data'])
+                self.assertEqual(etree.fromstring(xml).text, payload)
+                restored = inout.inputs.ComplexInput.from_json(serialized)
+                self.assertEqual(restored.data, payload)
 
     def test_complex_input_binary_data(self):
         complex = self.make_complex_input()
