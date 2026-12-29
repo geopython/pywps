@@ -252,6 +252,26 @@ def get_output(doc):
 class ExecuteTest(TestBase):
     """Test for Exeucte request KVP request"""
 
+    def test_complex_input_lineage_with_cdata_terminator(self):
+        configuration.CONFIG.set('logging', 'file', '')
+        configuration.CONFIG.set('logging', 'database', 'sqlite:///:memory:')
+        client = client_for(Service(processes=[create_complex_input_process()]))
+        payload = json.dumps({"name": "one ]]> two & <three>"})
+        request_doc = WPS.Execute(
+            OWS.Identifier('complex_input_process'),
+            WPS.DataInputs(
+                WPS.Input(
+                    OWS.Identifier('complex'),
+                    WPS.Data(WPS.ComplexData(payload, mimeType='text/plain'))
+                )
+            ),
+            WPS.ResponseForm(WPS.ResponseDocument(lineage='true')),
+            version='1.0.0',
+        )
+        resp = client.post_xml(doc=request_doc)
+        assert_response_success(resp)
+        assert resp.xpath_text('/wps:ExecuteResponse/wps:DataInputs/wps:Input/wps:Data/wps:ComplexData') == payload
+
     @pytest.mark.online
     @pytest.mark.requires_netcdf4
     @pytest.mark.skipif(netCDF4 is None, reason='netCDF4 libraries are required for this test')
